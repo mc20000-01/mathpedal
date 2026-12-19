@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>mathPedal</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/sandui-tailwind.css">
+  <link rel="stylesheet" href="css/sandui-base.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+</head>
+<body class="app-body">
+  <div class="app-shell">
+    <header class="sand-card app-header">
+      <div class="app-header-top">
+        <div class="brand">
+          <span class="brand-mark"><i data-lucide="audio-waveform"></i></span>
+          <div>
+            <div class="brand-name">mathPedal</div>
+            <div class="brand-sub">math synth + expression pedals</div>
+          </div>
+        </div>
+        <div class="app-header-actions">
+          <label class="master-wrap">
+            <i data-lucide="volume-2" class="dim-icon"></i>
+            <input id="master" class="sand-range" type="range" min="0" max="1.5" step="0.01" value="0.8">
+          </label>
+          <span id="octLabel" class="sand-chip">oct 4</span>
+          <button id="startBtn" class="sand-btn sand-btn--primary sand-btn--sm" type="button">
+            <i data-lucide="power"></i><span>start audio</span>
+          </button>
+        </div>
+      </div>
+      <canvas id="scope" class="scope-canvas" aria-label="oscilloscope" role="img"></canvas>
+      <div id="status" class="status-line" aria-live="polite"></div>
+    </header>
+
+    <section class="sand-card" id="instrumentCard">
+      <div class="section-head">
+        <div class="section-title">
+          <i data-lucide="sliders-horizontal"></i>
+          <span>Instrument</span>
+        </div>
+        <div class="section-actions">
+          <label class="preset-label" for="instPreset">preset</label>
+          <select id="instPreset" class="sand-select preset-select"></select>
+        </div>
+      </div>
+      <div class="inst-grid">
+        <label class="sand-field expr-field">
+          <span class="sand-field-label">wave <small class="field-hint">p t f a b c d</small></span>
+          <input id="waveExpr" class="sand-input mono-input" type="text" spellcheck="false" autocomplete="off">
+        </label>
+        <label class="sand-field expr-field">
+          <span class="sand-field-label">freq <small class="field-hint">f t a b c d</small></span>
+          <input id="freqExpr" class="sand-input mono-input" type="text" spellcheck="false" autocomplete="off">
+        </label>
+        <label class="sand-field expr-field">
+          <span class="sand-field-label">amp <small class="field-hint">t r a b c d</small></span>
+          <input id="ampExpr" class="sand-input mono-input" type="text" spellcheck="false" autocomplete="off">
+        </label>
+      </div>
+      <div id="instKnobs" class="knob-row"></div>
+    </section>
+
+    <section class="effects-section">
+      <div class="section-head effects-head">
+        <div class="section-title">
+          <i data-lucide="sparkles"></i>
+          <span>Effects</span>
+          <span id="fxCount" class="sand-chip sand-chip-accent fx-count">0</span>
+        </div>
+        <div class="section-actions effects-actions">
+          <label class="preset-label" for="addFxSelect">add</label>
+          <select id="addFxSelect" class="sand-select preset-select"></select>
+          <button id="addFxBtn" class="sand-btn sand-btn--secondary sand-btn--sm" type="button">
+            <i data-lucide="plus"></i><span>add effect</span>
+          </button>
+          <button id="exportBtn" class="sand-btn sand-btn--ghost sand-btn--sm" type="button" title="Export patch JSON">
+            <i data-lucide="download"></i><span>export</span>
+          </button>
+          <button id="importBtn" class="sand-btn sand-btn--ghost sand-btn--sm" type="button" title="Import patch JSON">
+            <i data-lucide="upload"></i><span>import</span>
+          </button>
+          <input id="importFile" type="file" accept="application/json" hidden>
+        </div>
+      </div>
+      <div id="pedals" class="pedals-grid"></div>
+    </section>
+
+    <section class="sand-card">
+      <div class="section-head">
+        <div class="section-title">
+          <i data-lucide="piano"></i>
+          <span>Keyboard</span>
+        </div>
+        <div class="section-actions keyboard-actions">
+          <button id="octDown" class="sand-btn sand-btn--ghost sand-btn--sm" type="button" title="Octave down (Z)"><i data-lucide="minus"></i></button>
+          <button id="octUp" class="sand-btn sand-btn--ghost sand-btn--sm" type="button" title="Octave up (X)"><i data-lucide="plus"></i></button>
+        </div>
+      </div>
+      <div id="kb" class="kb" aria-label="piano keyboard"></div>
+      <p class="hint">
+        <span class="hint-group"><span class="sand-kbd">a</span>-<span class="sand-kbd">'</span> play</span>
+        <span class="hint-group"><span class="sand-kbd">z</span>/<span class="sand-kbd">x</span> octave</span>
+        <span class="hint-group"><span class="sand-kbd">space</span> sustain</span>
+        <span class="hint-group">click a pedal bind button then press a key</span>
+        <span class="hint-group"><span class="sand-kbd">esc</span> leaves a field / cancels bind</span>
+      </p>
+      <p class="hint hint-dim">fns: sin cos tan asin acos atan atan2 sinh cosh tanh abs pow sqrt exp log floor ceil round min max sign hypot fract clamp mix saw sqr tri rnd crush hz · consts: PI TAU E sr · wave(p t f) · freq(f t) · amp(t r) · pedal(x t y1 x1 dx(n) dy(n)) · all also get a b c d knobs</p>
+    </section>
+  </div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
